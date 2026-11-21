@@ -15,7 +15,7 @@
 └── AI_usage_log.md     # 회차별 AI 활용 내역 및 검증 기록
 ```
 
-`input/`, `output/` 폴더는 실행을 위한 입출력 폴더이며 **원본 음성 파일을 공개 저장소에 포함하지 않습니다**. `AI_usage_log.md`는 별도로 작성하여 제출합니다.
+`input/`, `output/` 폴더는 실행을 위한 입출력 폴더이며 **원본 음성 파일을 공개 저장소에 포함하지 않습니다**. 1회차 AI 활용 내역서는 저장소의 `AI_usage_log.md`에 포함되어 있습니다.
 
 ## 2. 실행 환경 및 설치
 
@@ -23,29 +23,51 @@
 - GPU(CUDA)가 감지되면 GPU를 사용하고, 그렇지 않으면 CPU에서 실행합니다. 실제 전체 Validation 검증은 CUDA에서 수행했습니다.
 - 입력 형식: **16,000 Hz, 모노 WAV**, 각 파일당 3초(48,000샘플)의 과제 데이터에 대해 검증했습니다.
 
-프로젝트 루트에서:
+### 저장소 다운로드
+
+Git이 설치되어 있다면 터미널에서 다음과 같이 실행합니다.
+
+```bash
+git clone https://github.com/jwyoon402/Signals-and-Systems-team05-challenge2.git
+cd Signals-and-Systems-team05-challenge2
+```
+
+Git을 사용하지 않는 경우 GitHub 저장소의 **Code → Download ZIP**으로 내려받아 압축을 푼 뒤, `enhance.py`가 있는 폴더에서 터미널을 열어도 됩니다.
+
+### 필요한 패키지 설치
+
+`enhance.py`, `model.pt`, `requirements.txt`가 있는 프로젝트 루트에서 다음 명령을 실행합니다.
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-추론 시 인터넷 다운로드, Clean 정답 음성, 교수님 배포 노트북, 별도 데이터 캐시가 필요하지 않습니다. `enhance.py`와 `model.pt`는 같은 폴더에 두세요.
+설치에는 인터넷 접속이 필요할 수 있지만, **설치 완료 후 추론 중에는** 모델 가중치나 Clean 음성 등을 인터넷에서 다운로드하지 않습니다. 교수님 배포 노트북이나 별도의 데이터 캐시도 필요하지 않습니다.
 
 ## 3. 추론 실행 방법
 
-1. `enhance.py` 옆에 `model.pt`가 있는지 확인합니다.
-2. `input/` 폴더에 **처리할 모든 16 kHz 모노 WAV**를 넣습니다.
-3. 아래 명령을 실행합니다.
+1. 프로젝트 루트에 `enhance.py`와 `model.pt`가 함께 있는지 확인합니다.
+2. `input/` 폴더가 없다면 **프로젝트 루트에서** 다음 명령으로 생성합니다.
 
-```bash
-python enhance.py --input_dir input --output_dir output
-```
+   ```bash
+   mkdir input
+   ```
 
-다른 가중치 경로를 지정하는 경우:
+   폴더가 이미 있다면 이 단계는 건너뛰세요.
+3. `input/` 폴더에 **처리할 16 kHz 모노 WAV 파일**을 복사합니다. 예: `input/sample_001.wav`. 빈 `input/` 폴더로 실행하면 오류가 발생합니다.
+4. `enhance.py`가 있는 프로젝트 루트에서 다음 명령을 실행합니다.
 
-```bash
-python enhance.py --input_dir input --output_dir output --model model.pt
-```
+   ```bash
+   python enhance.py --input_dir input --output_dir output
+   ```
+
+   `model.pt`는 **기본적으로 `enhance.py`와 같은 폴더에서 자동으로 불러옵니다.** 가중치 경로를 명시하고 싶다면 다음과 같이 실행해도 결과는 같습니다.
+
+   ```bash
+   python enhance.py --input_dir input --output_dir output --model model.pt
+   ```
+
+5. 처리 완료 후 자동 생성된 `output/`에서 파일을 확인합니다. 예: `output/sample_001.wav`.
 
 - 입력 `input/sample_001.wav` → 출력 `output/sample_001.wav`처럼 **파일명이 그대로 유지**됩니다.
 - 출력은 모두 **16 kHz 모노 WAV**, **입력과 동일한 샘플 수**이며, WAV 서브타입은 `FLOAT`입니다.
