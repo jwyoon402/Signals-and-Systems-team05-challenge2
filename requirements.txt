@@ -1,3 +1,30 @@
-torch>=2.3,<3
-numpy>=1.26,<3
-soundfile>=0.12,<1
+
+# Python 3.12
+# Tested with PyTorch 2.14.1+cu130 and CUDA 13.0
+
+# Deep learning
+torch>=2.0.1
+torchaudio>=2.0.2
+torchvision
+
+# Audio and numerical processing
+numpy==1.26.4
+scipy==1.17.1
+soundfile==0.12.1
+librosa==0.10.2.post1
+python_speech_features==0.6
+
+# MossFormerGAN and ClearVoice dependencies
+einops==0.8.2
+rotary-embedding-torch==0.8.3
+yamlargparse==1.31.1
+huggingface-hub>=0.26.2
+torchinfo
+gdown
+joblib
+packaging
+pydub
+scikit-learn
+scenedetect==0.6.6
+opencv-python==4.10.0.84
+tqdm

@@ -1,0 +1,21 @@
+
+# Python temporary files
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+.venv-*/
+
+# Local test audio
+input/*
+!input/.gitkeep
+
+output/*
+!output/.gitkeep
+
+# Local caches
+.cache/
+.huggingface/
+.pytest_cache/
