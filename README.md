@@ -1,7 +1,7 @@
 # 2026 신호 및 시스템 2차 챌린지 — 음성 잡음 제거
 
-**팀명:** 5조 오버클록  
-**팀원:** 윤종원, 이준수, 강은비  
+**팀명:** 5조 오버클록
+**팀원:** 윤종원, 이준수, 강은비
 **현재 제출 후보:** MP-SENet + ZipEnhancer + GRE-Net DNS 파형 앙상블
 **업데이트:** 2026년 12월 5일
 
@@ -66,6 +66,8 @@ y_{\mathrm{base}}=0.6y_{\mathrm{MP}}+0.4y_{\mathrm{Zip}},\qquad
 - `requirements.txt` — Python 의존성
 - `input/`, `output/` — 입출력 디렉터리 (`.gitkeep`만 버전 관리)
 - `AI_usage_log.md` — AI 도구 활용 및 실험 검증 기록
+- `THIRD_PARTY_NOTICES.md` — 외부 모델 원저작자·출처·라이선스 및 가중치 해시
+- `licenses/MP-SENet-MIT.txt` — MP-SENet 코드의 MIT 라이선스 원문
 
 기존 11월 28일 버전의 MossFormerGAN 소스는 Git 커밋 이력에서 확인할 수 있다. 이전 버전의 불필요한 파일을 현 브랜치에서 정리하더라도 과거 커밋은 보존된다.
 
@@ -169,13 +171,36 @@ GPU 및 PyTorch의 CUDA 호환성은 실행 시스템에 따라 다르다. 위 �
 
 기존 실험 코드와 별개로 저장소 내 `enhance.py`를 이용하여 164개 공개 Validation WAV를 복원했고, **3.2752 / 18.3796 dB**가 재현되었다. 이 결과는 공개 Validation의 재현 검증이지 비공개 리더보드 점수 검증이 아니다. 현재 실험에서 사용하지 않은 잡음 유형에 대한 추가 일반화 검증은 향후 과제다.
 
-## 7. 외부 모델 및 코드 출처
+## 7. 외부 모델 및 코드 출처와 라이선스
 
-- **GRE-Net**: https://github.com/wangchengzhong/GRE-Net — DNS 사전학습 체크포인트 및 추론 코드, Git 서브모듈로 연결
-- **MP-SENet / ZipEnhancer 코드 및 가중치**: 조원이 전달한 `noise_reduction-main` 프로젝트에 포함된 모델을 기반으로 재현 및 앙상블 실험을 수행함. 각 구성요소의 원저작자·라이선스 정보는 배포 전 별도 확인이 필요함
-- **이전 제출 MossFormerGAN**: https://github.com/modelscope/ClearerVoice-Studio (11월 28일 커밋 참고)
+외부 모델의 출처, 가중치 식별 정보, 라이선스 확인 상태를 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 정리하였다. 저장소 최상위의 `LICENSE`는 Apache License 2.0 전문이지만, **서로 다른 원저작자의 모든 코드와 가중치 및 서브모듈에 일괄 적용되는 것은 아니다.**
 
-현재 `LICENSE`는 이전 제출에 포함된 라이선스 파일이며, **새로 사용한 모든 모델·가중치의 재배포 권리를 자동으로 보장하지 않는다.** 각 원본 모델의 라이선스 및 출처를 확인하고 해당 고지를 유지해야 한다.
+### 7.1 MP-SENet
+
+- 공식 저장소: https://github.com/yxlu-0102/MP-SENet
+- 코드 참조 커밋: `89932cfe90d1dacb8e170e4a331d762462c21792` (원본 코드 주석에 표시됨)
+- 코드 라이선스: **MIT** (Copyright (c) 2023 Yexin Lu). [라이선스 원문](licenses/MP-SENet-MIT.txt) 보존
+- 사용 코드·가중치: `denoise/mpsenet/`, `weights/mpsenet_dns.pt`
+- 가중치 SHA-256: `97a77ba67c5c484c65363bb703ea85962f773ca0819e22ce81b4ec33db5e7206`
+- [동일 해시의 공개 복사본](https://huggingface.co/rossijakob/toothless-esnet/commit/18b96150c8a939e955a23d9b8b5274b4a3c0cee2) 확인
+
+### 7.2 ZipEnhancer
+
+- 공개 모델: https://www.modelscope.cn/models/iic/speech_zipenhancer_ans_multiloss_16k_base
+- 원본 코드: Alibaba ModelScope (소스 주석의 참조 커밋 `e71057cacf6b9f977e20f41e6d767b4ad1557171`)
+- 모델 카드의 라이선스 표기: **Apache License 2.0**. 전문은 최상위 [LICENSE](LICENSE)에서 확인 가능
+- 원본 코드의 Alibaba 저작권 표시 및 수정 사실을 코드 주석에 유지
+- 사용 코드·가중치: `denoise/zipenhancer/`, `weights/zipenhancer_16k.pt`
+- 가중치 SHA-256: `b18896915e27a821585584221d0c0820f35e12145315ae3f1e73ccd5a68d195f`
+- [동일 해시의 공개 복사본](https://huggingface.co/miche8082/omega_xsn0m/blob/main/models/iic/speech_zipenhancer_ans_multiloss_16k_base/pytorch_model.bin) 확인
+
+### 7.3 GRE-Net DNS
+
+- 공식 저장소: https://github.com/wangchengzhong/GRE-Net
+- 사용 방식: `third_party/GRE-Net` Git 서브모듈로 연결, 체크포인트 `g_dns_best` 사용
+- **라이선스 확인 상태: 미확인.** 공식 저장소 최상위에서 명시적인 `LICENSE` 파일을 찾지 못했다. 원저작자에게 코드·가중치 이용 조건 확인 필요
+
+가중치의 공개 복사본과 해시가 일치한다는 사실은 *파일 동일성*의 근거이며, **해당 미러가 원저작자의 재배포 허가를 독립적으로 증명한다는 뜻은 아니다.** GRE-Net에 MIT 또는 Apache 2.0이 적용된다고 주장하지 않는다. 이전 제출에 사용한 MossFormerGAN 자료는 11월 28일 Git 커밋 이력에 남겨 두었다.
 
 ## 8. 한계 및 향후 개선
 
