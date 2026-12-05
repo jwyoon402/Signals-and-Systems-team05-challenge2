@@ -1,0 +1,7 @@
+{
+  "mpsenet": "weights/mpsenet_dns.pt",
+  "mpsenet_settings": "weights/mpsenet_settings.json",
+  "zipenhancer": "weights/zipenhancer_16k.pt",
+  "zipenhancer_settings": "weights/zipenhancer_settings.json",
+  "zipenhancer_mix": 0.4
+}

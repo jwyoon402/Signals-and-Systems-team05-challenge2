@@ -19,3 +19,13 @@ output/*
 .cache/
 .huggingface/
 .pytest_cache/
+
+output_backup/
+
+outputs/
+.waveform_cache/
+*.csv
+
+/weights/fastenhancer_*.onnx
+/weights/fastenhancer_refiner_epoch08.pt
+/weights/FASTENHANCER_LICENSE
