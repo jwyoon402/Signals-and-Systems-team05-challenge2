@@ -25,12 +25,18 @@
 
 먼저 MP-SENet과 ZipEnhancer의 출력 파형을 60:40으로 혼합하여 기본 앙상블을 만든다. 여기에 GRE-Net DNS 출력을 30% 결합한다.
 
-\[
-y_{\mathrm{base}}=0.6y_{\mathrm{MP}}+0.4y_{\mathrm{Zip}},\qquad
- y_{\mathrm{final}}=0.7y_{\mathrm{base}}+0.3y_{\mathrm{GRE}}
-\]
+**파형 혼합식**
 
-즉 최종 비율은 **MP-SENet 42%, ZipEnhancer 28%, GRE-Net DNS 30%**이다. 추론 시에는 Noisy WAV만 사용한다. Clean WAV는 검증 지표 계산에만 사용한다.
+- 기본 앙상블: `y_base = 0.6 × y_MP + 0.4 × y_Zip`
+- 최종 앙상블: `y_final = 0.7 × y_base + 0.3 × y_GRE`
+
+**최종 앙상블 혼합 비율**
+
+- MP-SENet: **42%**
+- ZipEnhancer: **28%**
+- GRE-Net DNS: **30%**
+
+추론 시에는 Noisy WAV만 사용한다. Clean WAV는 검증 지표 계산에만 사용한다.
 
 ### 2.2 선택 과정
 
