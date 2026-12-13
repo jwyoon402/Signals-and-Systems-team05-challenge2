@@ -3,7 +3,7 @@
 **팀명:** 5조 오버클록  
 **팀원:** 윤종원, 이준수, 강은비  
 **이전 제출:** 2026년 11월 28일 — MossFormerGAN_SE_16K
-**이번 실험 기록:** 2026년 12월 5일 — MP-SENet + ZipEnhancer + GRE-Net DNS 앙상블
+**최종 실험 기록:** 2026년 12월 13일 — 5개 모델 앙상블 (이전 Week 3 기록 포함)
 
 ## 1. AI 활용 개요
 
@@ -187,3 +187,49 @@ Optuna는 이미 복원된 출력을 결합하는 비율과 Gain을 탐색하는
 **AI 활용 및 검증에 관한 확인**
 
 생성형 AI는 모델 탐색, 코드 초안 작성, 실험 설계와 오류 해결, 결과 해석, 문서 작성에 활용하였다. 최종 모델의 사용 여부와 점수 비교는 실제 실행 및 공개 Validation 검증 결과를 근거로 결정하였다.
+
+
+---
+
+# 최종 제출 추가 기록 — 2026년 12월 13일 (5개 모델)
+
+## 1. 사용 AI와 목적
+
+OpenAI ChatGPT를 모델 후보 탐색(TF-Locoformer), 기존 모델 결합, Optuna 혼합비 탐색, Windows CUDA 환경 구성, 코드 작성·오류 수정 및 GitHub 제출 문서 작성 보조에 사용하였다. AI의 제안은 최종 결과로 간주하지 않고 실제 로컬 실행 결과와 평가 프로그램으로 검증하였다.
+
+## 2. 주요 질문·AI 제안·직접 검증
+
+1. **MossFormerGAN을 Week 3 앙상블에 추가할 수 있는가?** Week 2 커밋의 가중치와 `clearvoice`를 별도 worktree에서 복구하고 164개를 복원하였다. Week 3 출력 75% + Moss 25%에서 PESQ-WB 3.3048 / SNR 18.7080 dB를 측정했고, 통합 코드에서도 재현하였다.
+2. **어떤 외부 모델이 성능을 높일 수 있는가?** MERL의 공개 TF-Locoformer DNS 사전학습 가중치(59,972,116 bytes)를 받아 실험용 standalone STFT 추론 코드를 작성·검증했다. TF-Locoformer 단독 공개 Validation 점수는 PESQ-WB 3.2972 / SNR 9.1181 dB였다. 공식 ESPnet 파이프라인과 완전한 출력 일치는 검증하지 않았다.
+3. **TF-Locoformer 출력 SNR이 낮은 원인은 무엇인가?** RMS 및 Gain 진단을 수행하여, 공개 Validation 일부로 산정한 전역 Gain 1.468에서 단독 PESQ-WB 3.2973 / SNR 20.168 dB를 얻었다. 파일별 Clean 음성을 이용한 Oracle Gain은 진단에만 사용했고 최종 추론에는 적용하지 않았다.
+4. **Optuna로 혼합비와 Gain을 개선할 수 있는가?** Week 3 + Moss의 2출력 40회 탐색에서는 전체 PESQ가 3.3048보다 낮아 채택하지 않았다. TF-Locoformer를 추가한 3출력 80회 탐색에서 약 Week 3 43.36%, Moss 13.42%, TF-Locoformer 43.23%, 최종 Gain 0.9609를 선택했다. 고정 TF Gain 1.468을 먼저 적용했으며, 정확한 값은 `final5_params.json`을 따른다.
+5. **최종 코드를 어떻게 재현할 수 있는가?** AI가 제안한 `enhance.py` 통합 코드를 사용하여 동일한 공개 Validation Noisy WAV 164개를 다시 복원하고, 출력 수·16kHz/모노/48,000 샘플·PESQ-WB 및 SNR을 직접 확인하였다. 최종 결과는 **PESQ-WB 3.3978 / SNR 18.6657 dB**로 확인되었다.
+
+## 3. 이전 제출과 비교
+
+| 모델 또는 단계 | 공개 Validation PESQ-WB | 공개 Validation SNR |
+|---|---:|---:|
+| 11월 28일 MossFormerGAN | 3.1352 | 18.9387 dB |
+| 12월 5일 3개 모델 (Week 3) | 3.2752 | 18.3796 dB |
+| 4개 모델 (Moss 추가) | 3.3048 | 18.7080 dB |
+| 5개 모델 (TF + Optuna) | **3.3978** | **18.6657 dB** |
+
+모델 가중치 자체를 새로 학습하지 않았으며, 사전학습 모델의 선택·파형 결합·Gain을 조정하였다. 공개 Validation 96개 최적화, 68개 진단에 사용했지만 두 집합 모두 반복 사용된 공개 데이터이므로 독립적 비공개 검증으로 표현하지 않는다. TF-Locoformer를 순차적으로 끼워 넣는 구조는 아이디어로 검토했으나 이번 최종 선택 모델은 **병렬 파형 앙상블**이다.
+
+## 4. AI 제안 중 수정·보류한 내용과 주의점
+
+- 초기 TF-Locoformer 추론의 SNR이 낮아, 모델 성능이 아닌 출력 Gain·정규화 처리 차이를 의심하여 별도 진단을 수행했다.
+- Optuna 후보는 탐색용 점수만 보지 않고 68개 진단용 및 전체 164개 Validation을 평가하여 선택했다.
+- `yamlargparse`, `tqdm`, `torchaudio` 누락으로 발생한 런타임 오류를 실제 설치·실행으로 해결했다.
+- 최종 5개 모델 코드는 가중치·코드의 로컬 경로만 사용하도록 구성했고, 새 복제 환경에서의 독립 실행 검증은 **별도로 시행 후 결과를 기록해야 한다.**
+- 공개 Validation PESQ-WB 3.3978은 **히든 테스트 결과 또는 리더보드 점수로 주장하지 않는다.**
+
+## 5. 직접 확인한 외부 코드·가중치
+
+- TF-Locoformer (MERL): https://github.com/merlresearch/tf-locoformer — DNS 체크포인트 `valid.loss.ave_5best.pth`, standalone separator 및 DNS STFT 설정을 활용
+- MossFormerGAN / ClearerVoice-Studio: https://github.com/modelscope/ClearerVoice-Studio — 기존 Week 2 제출 코드 및 체크포인트 재사용
+- GRE-Net: https://github.com/wangchengzhong/GRE-Net — 기존 DNS 가중치 재사용
+- MP-SENet: https://github.com/yxlu-0102/MP-SENet — 기존 제출 코드·가중치 재사용
+- ZipEnhancer: https://www.modelscope.cn/models/iic/speech_zipenhancer_ans_multiloss_16k_base — 기존 제출 코드·가중치 재사용
+
+원저작자, 라이선스 및 가중치 재배포 조건은 `THIRD_PARTY_NOTICES.md`에 별도로 정리한다.

@@ -1,0 +1,14 @@
+{
+  "selection": "optuna-fit-only; confirm holdout before adoption",
+  "split": "validation",
+  "fit_count": 96,
+  "holdout_count": 68,
+  "seed": 20261213,
+  "weights": {
+    "week3": 0.43355441093444824,
+    "moss": 0.13416525721549988,
+    "tf": 0.4322803020477295
+  },
+  "gain": 0.9608797058082251,
+  "note": "Validation has already been used for previous choices: holdout here is not a truly blind test."
+}
